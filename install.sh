@@ -1073,6 +1073,13 @@ replace_symlink() {
     ln -s "$source" "$target"
 }
 
+update_skills_submodule() {
+    # Idempotent: checks out the recorded pstack-enhanced commit, fetching it if missing.
+    if ! git -C "$DOTFILES_DIR" submodule update --init --recursive; then
+        print_warning "Could not fetch the skills submodule (skills/pstack-enhanced); Codex skills may be missing"
+    fi
+}
+
 link_codex_skills() {
     "$DOTFILES_DIR/codex/sync-skills.sh" || print_warning "Failed to sync Codex skills"
 }
@@ -1138,6 +1145,8 @@ install_codex() {
         ln -s "$DOTFILES_DIR/codex/AGENTS.md" "$HOME/.codex/AGENTS.md"
     fi
 
+    update_skills_submodule
+
     # Link Codex-authored skills for installers that use the cross-harness
     # ~/.agents discovery path.
     if [ -L "$HOME/.agents/skills" ]; then
@@ -1146,7 +1155,7 @@ install_codex() {
         TIMESTAMP=$(date +%Y%m%d_%H%M%S)
         mv "$HOME/.agents/skills" "$HOME/.agents/skills.backup.$TIMESTAMP"
     fi
-    ln -s "$DOTFILES_DIR/skills/codex" "$HOME/.agents/skills"
+    ln -s "$DOTFILES_DIR/skills/pstack-enhanced/skills" "$HOME/.agents/skills"
 
     # Codex loads skills from ~/.codex/skills. Keep Codex's built-in .system
     # directory intact and expose each Codex skill as an individual symlink.

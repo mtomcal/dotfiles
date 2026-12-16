@@ -183,17 +183,24 @@ copilot login
 
 Runtime credentials, histories, conversations, and generated settings are not stored in this repository. Codex configuration is documented in [`codex/README.md`](codex/README.md); Claude Code configuration is documented in [`claude/README.md`](claude/README.md).
 
-### Harness-specific skills
+### Skills
 
-Skills are intentionally separated by harness because different models benefit from different information and instruction styles:
+Codex skills come from the [pstack-enhanced](https://github.com/mtomcal/pstack-enhanced) submodule at `skills/pstack-enhanced`. Claude Code and Copilot keep their own roots.
 
 | Repository source | Runtime exposure |
 |-------------------|------------------|
 | `skills/claude` | `~/.claude/skills` |
-| `skills/codex` | `~/.agents/skills` and individual links under `~/.codex/skills` |
+| `skills/pstack-enhanced/skills` | `~/.agents/skills` and individual links under `~/.codex/skills` |
 | `skills/copilot` | `~/.config/copilot/skills` |
 
-Codex’s sync helper preserves its built-in `.system` skills while reconciling repository-owned links. Each catalog starts empty. Add a skill only when model-native capability lacks required material or when a repeatable tool contract needs durable instructions.
+The Codex module of `install.sh` runs `git submodule update --init --recursive` before linking, so a plain clone works. Codex's sync helper preserves its built-in `.system` skills while reconciling repository-owned links.
+
+To move to the latest pstack-enhanced, then commit the bumped submodule pointer:
+
+```bash
+git submodule update --remote skills/pstack-enhanced
+git commit -am "Bump pstack-enhanced skills"
+```
 
 ## Managed editor targets
 

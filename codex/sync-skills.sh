@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Keep Codex's per-skill symlink farm in sync with skills/codex.
+# Keep Codex's per-skill symlink farm in sync with skills/pstack-enhanced/skills.
 #
 # Codex owns ~/.codex/skills/.system, so ~/.codex/skills cannot be a direct
 # symlink to the repository directory. This script preserves .system while
@@ -21,8 +21,9 @@ done
 
 SCRIPT_DIR="$(cd "$(dirname "$SOURCE")" && pwd)"
 DOTFILES_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-CODEX_SKILLS_SOURCE="${DOTFILES_DIR}/skills/codex"
-LEGACY_SHARED_SKILLS_SOURCE="${DOTFILES_DIR}/shared/skills"
+CODEX_SKILLS_SOURCE="${DOTFILES_DIR}/skills/pstack-enhanced/skills"
+# Roots whose links are always removed: the retired shared and skills/codex roots.
+RETIRED_SKILLS_SOURCES=("${DOTFILES_DIR}/shared/skills" "${DOTFILES_DIR}/skills/codex")
 CODEX_SKILLS_DIR="${CODEX_HOME:-$HOME/.codex}/skills"
 
 log() {
@@ -30,6 +31,12 @@ log() {
         printf '[codex-skills] %s\n' "$*" >&2
     fi
 }
+
+if [[ ! -d "$CODEX_SKILLS_SOURCE" ]]; then
+    printf '[codex-skills] %s is missing; run: git -C %s submodule update --init --recursive\n' \
+        "$CODEX_SKILLS_SOURCE" "$DOTFILES_DIR" >&2
+    exit 1
+fi
 
 mkdir -p "$CODEX_SKILLS_DIR"
 
@@ -60,11 +67,17 @@ for target in "$CODEX_SKILLS_DIR"/*; do
     [[ -L "$target" ]] || continue
 
     link_target="$(readlink "$target")"
+    for retired_source in "${RETIRED_SKILLS_SOURCES[@]}"; do
+        case "$link_target" in
+            "$retired_source"/*)
+                rm "$target"
+                log "Removed retired skill link $(basename "$target")"
+                continue 2
+                ;;
+        esac
+    done
+
     case "$link_target" in
-        "$LEGACY_SHARED_SKILLS_SOURCE"/*)
-            rm "$target"
-            log "Removed legacy shared skill $(basename "$target")"
-            ;;
         "$CODEX_SKILLS_SOURCE"/*)
             if [[ ! -f "$link_target/SKILL.md" ]]; then
                 rm "$target"

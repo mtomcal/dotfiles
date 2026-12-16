@@ -1,0 +1,3 @@
+[submodule "skills/pstack-enhanced"]
+	path = skills/pstack-enhanced
+	url = https://github.com/mtomcal/pstack-enhanced
